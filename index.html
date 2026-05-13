@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body{
+        margin: 0;
+        display: flex ;
+        flex-direction: column;
+        align-items: center;
+        height: 100vh;
+        justify-content: center;
+        background-color: aqua;
+        }
+
+        .game-container{
+            width: 400px;
+            height: 600px;
+            position: relative;
+            overflow: hidden;
+            background-color: whitesmoke;
+            border: 2px solid black;
+
+        }
+        .basket{
+            width: 60px;
+            height: 30px;
+            background-color: red;
+            bottom: 10px;
+            position: absolute;
+            left: 150px;
+           
+        }
+        .score{
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 20px;
+            font-weight: 800;
+        }
+        .falling-item{
+            height: 30px;
+            width: 30px;
+            background-color: blue;
+            border-radius: 50%;
+            top: -50px;
+            position: absolute;
+            left: 50px;
+        }
+        button{
+            padding: 10px 20px;
+         border-radius: 10px;
+         background-color: red;
+         color: whitesmoke;
+         font-weight: 900;
+         
+        }
+        button:hover{
+            background-color: white;
+            color: red
+            ;
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="basket"></div>
+        <div class="score">score : 0 </div>
+        <div class="falling-item"></div>
+        
+      
+    </div>
+    <br>
+    <div class="btngroup">
+             <button class="left" onclick="moveleft()">Left</button>
+             <button class="right" onclick="moveright()">right</button>
+        </div>
+    <script>
+        const basket = document.querySelector(".basket")
+        const fallingItem = document.querySelector(".falling-item")
+        const scoredisplay = document.querySelector(".score")
+
+        let basketPostion = 170
+        let score = 0 
+        let missed = 0 
+
+
+    document.addEventListener('keydown',(event)=>{
+        if(event.key === 'ArrowLeft' && basketPostion > 0 ){
+            basketPostion -=20
+        }else if(event.key === 'ArrowRight' && basketPostion < 340 ){
+            basketPostion +=20
+
+        }
+
+    basket.style.left= basketPostion +'px'
+    })
+
+function collisionDetect(){
+    const basketrect = basket.getBoundingClientRect()
+    const itemrect = fallingItem.getBoundingClientRect()   
+
+return !(
+    basketrect.top > itemrect.bottom ||
+    basketrect.bottom < itemrect.top  ||
+    basketrect.left  > itemrect.right ||
+    basketrect.right < itemrect.left  
+)
+
+}
+
+
+function moveleft(){
+ basketPostion -=20
+  basket.style.left= basketPostion +'px'
+  
+}
+
+
+function moveright(){
+ basketPostion +=20
+  basket.style.left= basketPostion +'px'
+}
+
+function resetFallingItem(){
+    fallingItem.style.top = '-50px'
+    fallingItem.style.left = Math.random()* 370 + 'px' 
+}
+
+function gameloop(){
+    let fallingItemTop = parseInt(fallingItem.style.top || '-50')
+    fallingItemTop += 3;
+
+    fallingItem.style.top = fallingItemTop + "px"
+
+if(fallingItemTop> 550){
+    missed++
+    if(missed === 3){
+        alert("Game Over, Your final score is " + score) 
+        location.reload()
+    }
+    resetFallingItem()
+}
+if(collisionDetect()){
+    score++
+    scoredisplay.textContent = `Score: ${score}`
+    resetFallingItem()
+}
+
+
+
+
+
+
+
+    requestAnimationFrame(gameloop)
+}
+
+
+
+gameloop()
+resetFallingItem()
+
+    </script>
+</body>
+</html>
